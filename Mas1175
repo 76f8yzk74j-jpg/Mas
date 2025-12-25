@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس التدفق النفسي - قسم العلوم التربوية والنفسية</title>
+    <style>
+        /* جميع الأنماط في مكان واحد */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #4a6fa5;
+            margin-bottom: 25px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            color: #3498db;
+            margin: 20px 0 15px;
+            font-size: 20px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .university-info, .supervisor-info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            border-right: 5px solid #3498db;
+        }
+        .supervisor-info {
+            background: #f0f8ff;
+            border-right: 5px solid #2c3e50;
+        }
+        .instructions {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .note {
+            background: #fffde7;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            border-right: 4px solid #ffd600;
+        }
+        .question {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            position: relative;
+        }
+        .question-number {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            background: #3498db;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #2c3e50;
+            padding-right: 35px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option:hover, .option.selected {
+            background: #e3f2fd;
+            border-color: #3498db;
+        }
+        .option input {
+            margin-left: 10px;
+            transform: scale(1.2);
+        }
+        .option label {
+            cursor: pointer;
+            width: 100%;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: linear-gradient(to right, #2980b9, #1a252f);
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .share-btn {
+            background: #25D366;
+        }
+        .share-btn:hover {
+            background: #1da851;
+        }
+        .result-container {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+            border-top: 5px solid #2ecc71;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        .score-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f9f9f9, #eef2f7);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .total-score {
+            font-size: 42px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #ecf0f1;
+            border-radius: 5px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #2ecc71, #3498db);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .dimension-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-top: 3px solid #3498db;
+        }
+        .level-high { color: #27ae60; font-weight: bold; }
+        .level-medium { color: #f39c12; font-weight: bold; }
+        .level-low { color: #e74c3c; font-weight: bold; }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .counter {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            background: #2c3e50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        .scroll-top {
+            position: fixed;
+            bottom: 60px;
+            right: 15px;
+            background: #3498db;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        @media (max-width: 768px) {
+            .dimensions-grid { grid-template-columns: 1fr; }
+            .container { padding: 15px; }
+            h1 { font-size: 22px; }
+            h2 { font-size: 18px; }
+            .counter, .scroll-top {
+                position: static;
+                display: block;
+                margin: 10px auto;
+                width: auto;
+                height: auto;
+                border-radius: 8px;
+            }
+            .scroll-top {
+                width: 100%;
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>مقياس التدفق النفسي</h1>
+            <div class="university-info">
+                <p><strong>قسم العلوم التربوية والنفسية</strong></p>
+                <p><strong>كلية التربية - طرابلس</strong></p>
+                <p>هذا المقياس موجّه لطالبات القسم كجزء من الدراسة الميدانية</p>
+            </div>
+            <div class="supervisor-info">
+                <p><strong>إعداد الطالبة:</strong> فاطمة نبيل إلياس الضبع</p>
+                <p><strong>تحت إشراف:</strong> الدكتور محمد علي الساحلي</p>
+            </div>
+        </header>
+        
+        <div class="instructions">
+            <h2>تعليمات التطبيق</h2>
+            <p>عزيزتي الطالبة،</p>
+            <p>يقدم هذا المقياس 30 عبارة تعبر عن مواقف تواجهك في الحياة الجامعية والعامة. يرجى قراءة كل عبارة واختيار الإجابة المناسبة.</p>
+            <div class="note">
+                <strong>ملاحظة:</strong> لا توجد إجابة صحيحة أو خاطئة، والإجابات تعبر عن رأيك الشخصي. جميع البيانات تُعالج بسرية تامة.
+            </div>
+            <p><strong>مقياس الإجابة:</strong></p>
+            <ul>
+                <li><strong>دائماً:</strong> تنطبق في معظم الأوقات (3 نقاط)</li>
+                <li><strong>أحياناً:</strong> تنطبق في بعض الأوقات (2 نقطة)</li>
+                <li><strong>نادراً:</strong> تنطبق في أوقات قليلة (1 نقطة)</li>
+            </ul>
+        </div>
+        
+        <form id="flowForm">
+            <h2>البنود (1-30)</h2>
+            
+            <!-- سيتم إضافة الأسئلة هنا بواسطة JavaScript -->
+            <div id="questionsList"></div>
+            
+            <button type="button" id="calculateBtn">احسب نتيجتي الآن</button>
+        </form>
+        
+        <div class="result-container" id="resultContainer">
+            <h2>نتائج مقياس التدفق النفسي</h2>
+            
+            <div class="score-display">
+                <p>الدرجة الكلية</p>
+                <div class="total-score" id="totalScore">0</div>
+                <p>من أصل 90 نقطة</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="percentageScore">0%</p>
+                <p id="levelText"></p>
+            </div>
+            
+            <button class="share-btn" id="shareBtn">
+                مشاركة النتيجة عبر واتساب
+            </button>
+            
+            <h3>الأبعاد النفسية</h3>
+            <div class="dimensions-grid" id="dimensionsGrid"></div>
+            
+            <div style="margin-top:15px; padding:15px; background:#f0f8ff; border-radius:8px;">
+                <h3>تفسير النتيجة</h3>
+                <p id="interpretationText"></p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>مقياس التدفق النفسي - 30 سؤالاً</p>
+            <p>إعداد الطالبة: فاطمة نبيل إلياس الضبع</p>
+            <p>تحت إشراف: الدكتور محمد علي الساحلي</p>
+            <p>قسم العلوم التربوية والنفسية - كلية التربية طرابلس</p>
+            <p>جميع البيانات تُعالج بسرية تامة ولأغراض البحث العلمي فقط</p>
+        </div>
+    </div>
+    
+    <div class="counter" id="counter">0/30 تمت الإجابة</div>
+    <button class="scroll-top" id="scrollTopBtn">↑</button>
+    
+    <script>
+        // تعريف جميع الأسئلة كقائمة ثابتة
+        const questions = [
+            "أتحدى الصعاب، وأعتقد أن مهاراتي تمكنني من مواجهتها",
+            "أتصرف على نحو صحيح دون التفكير بمحاولة القيام بذلك",
+            "أعرف بوضوح ما أريد القيام به",
+            "أدرك حقاً، أن أدائي مستمر",
+            "أركز انتباهي كلياً فيما أقوم به",
+            "أسطر على ما أقوم به من مهام",
+            "أقلق بما يفكر به الآخرون علي",
+            "أحس بأن الوقت يتغير أثناء النشاط",
+            "أستمتع حقاً بخبراتي",
+            "أدرك بأن قدراتي تناسب صعوبات المواقف التي أواجهها",
+            "يتملكني إحساس كان الأشياء تحدث تلقائياً",
+            "أمتلك إحساس قوي بالنزوع نحو تنفيذ ما خططت له",
+            "أعي جيداً كيف أودي المهام والنشاطات اليومية",
+            "أتمتع بالثبات الذهني في ما يحدث دون بذل أي جهد",
+            "أشعر بأنني أستطيع السيطرة على ما أودي من أعمال",
+            "أتجاهل التفكير في تقييم الآخرين لي",
+            "أفقد الإحساس بالوقت عندما استغرق بالعمل",
+            "أحب الشعور بالإنجاز، وتتملكني إرادة الفوز به ثانية",
+            "أشعر بأنني كفء على نحو يلبي متطلبات المواقف العالية",
+            "أنجز المهام تلقائياً، دون تفكير",
+            "أعرف جيداً الأهداف التي أروم تحقيقها",
+            "تتملكني فكرة جيدة، عندما أقوم بأداء جيد، وكيف أقوم به",
+            "يتملكني تركيز كلي حينما أقوم بنشاط هادف",
+            "أدرك سيطري الكاملة على وعيي",
+            "أفقد الحس بالذات عندما استغرق في تأدية المهام",
+            "أشعر وكان الوقت يمر بسرعة",
+            "أجد أن تجاربي تترك لي شعوراً كبيراً بالبهجة",
+            "أشعر بالتوازن بين مهاراتي الشخصية وما أواجه من تحديات",
+            "أعمل تلقائياً وعفوياً دون حاجة إلى التفكير",
+            "أحدد أهدافي على نحو واضح ومحدد"
+        ];
+
+        // تعريف الأبعاد النفسية
+        const dimensions = [
+            { name: "التوازن بين التحدي والمهارة", items: [1, 10, 19, 28] },
+            { name: "الاندماج التلقائي", items: [2, 11, 20, 29] },
+            { name: "وضوح الأهداف", items: [3, 12, 21, 30] },
+            { name: "التلقائية في الأداء", items: [2, 4, 13, 20] },
+            { name: "التركيز والانتباه", items: [5, 14, 23, 24] },
+            { name: "التحكم والسيطرة", items: [6, 15, 24] },
+            { name: "فقدان الوعي بالذات", items: [7, 16, 25] },
+            { name: "تغير الإحساس بالوقت", items: [8, 17, 26] },
+            { name: "التجربة المجزية", items: [9, 18, 27] },
+            { name: "الكفاءة الذاتية", items: [1, 10, 19, 28] }
+        ];
+
+        // إنشاء الأسئلة ديناميكياً
+        function createQuestions() {
+            const container = document.getElementById('questionsList');
+            let html = '';
+            
+            questions.forEach((question, index) => {
+                const questionNum = index + 1;
+                html += `
+                    <div class="question" id="q${questionNum}">
+                        <div class="question-number">${questionNum}</div>
+                        <div class="question-text">${question}</div>
+                        <div class="options">
+                            <div class="option" onclick="selectOption(${questionNum}, 3)">
+                                <input type="radio" name="q${questionNum}" value="3" id="q${questionNum}_3">
+                                <label for="q${questionNum}_3">دائماً</label>
+                            </div>
+                            <div class="option" onclick="selectOption(${questionNum}, 2)">
+                                <input type="radio" name="q${questionNum}" value="2" id="q${questionNum}_2">
+                                <label for="q${questionNum}_2">أحياناً</label>
+                            </div>
+                            <div class="option" onclick="selectOption(${questionNum}, 1)">
+                                <input type="radio" name="q${questionNum}" value="1" id="q${questionNum}_1">
+                                <label for="q${questionNum}_1">نادراً</label>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // دالة اختيار الخيار
+        function selectOption(questionNum, value) {
+            // تحديث زر الراديو
+            const radio = document.querySelector(`input[name="q${questionNum}"][value="${value}"]`);
+            if (radio) {
+                radio.checked = true;
+            }
+            
+            // تحديث التحديد البصري
+            const questionDiv = document.getElementById(`q${questionNum}`);
+            questionDiv.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // تحديث العداد
+            updateCounter();
+        }
+
+        // تحديث عداد الأسئلة المجابة
+        function updateCounter() {
+            let answered = 0;
+            for (let i = 1; i <= 30; i++) {
+                if (document.querySelector(`input[name="q${i}"]:checked`)) {
+                    answered++;
+                }
+            }
+            
+            const counter = document.getElementById('counter');
+            counter.textContent = `${answered}/30 تمت الإجابة`;
+            
+            // تغيير اللون حسب النسبة
+            const percentage = (answered / 30) * 100;
+            if (percentage >= 80) {
+                counter.style.background = '#27ae60';
+            } else if (percentage >= 50) {
+                counter.style.background = '#f39c12';
+            } else {
+                counter.style.background = '#e74c3c';
+            }
+        }
+
+        // حساب النتيجة
+        function calculateScore() {
+            // التحقق من إجابة جميع الأسئلة
+            let allAnswered = true;
+            for (let i = 1; i <= 30; i++) {
+                if (!document.querySelector(`input[name="q${i}"]:checked`)) {
+                    allAnswered = false;
+                    break;
+                }
+            }
+            
+            if (!allAnswered) {
+                alert('عزيزتي الطالبة، يرجى الإجابة على جميع الأسئلة أولاً');
+                return false;
+            }
+            
+            // حساب الدرجة الكلية
+            let totalScore = 0;
+            const scores = [];
+            
+            for (let i = 1; i <= 30; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    const score = parseInt(selected.value);
+                    scores[i - 1] = score;
+                    totalScore += score;
+                }
+            }
+            
+            // حساب النسبة المئوية
+            const percentage = ((totalScore / 90) * 100).toFixed(1);
+            
+            // عرض النتائج
+            document.getElementById('totalScore').textContent = totalScore;
+            document.getElementById('percentageScore').textContent = `${percentage}%`;
+            
+            // تحديث شريط التقدم
+            setTimeout(() => {
+                document.getElementById('progressFill').style.width = `${percentage}%`;
+            }, 100);
+            
+            // تحديد المستوى
+            let level = '';
+            let interpretation = '';
+            
+            if (percentage >= 85) {
+                level = 'مرتفع جداً';
+                interpretation = 'تهانينا! مستوى التدفق النفسي لديك مرتفع جداً. هذا يشير إلى قدرتك العالية على الانغماس في الأنشطة والتركيز الكامل، مما يساهم في تحقيق إنجازات أكاديمية مميزة.';
+            } else if (percentage >= 70) {
+                level = 'جيد';
+                interpretation = 'مستوى التدفق النفسي لديك جيد. أنت قادرة على الانغماس في الأنشطة الأكاديمية والاستمتاع بها، مما ينعكس إيجابياً على أدائك الدراسي.';
+            } else if (percentage >= 55) {
+                level = 'متوسط';
+                interpretation = 'مستوى التدفق النفسي لديك متوسط. هناك فرصة لتحسين تجربتك الأكاديمية من خلال تطوير استراتيجيات التركيز وإدارة الوقت بشكل أفضل.';
+            } else if (percentage >= 40) {
+                level = 'منخفض نسبياً';
+                interpretation = 'مستوى التدفق النفسي منخفض نسبياً. قد تحتاجين إلى تطوير مهارات إدارة الضغوط وزيادة التركيز في الأنشطة الأكاديمية.';
+            } else {
+                level = 'منخفض جداً';
+                interpretation = 'مستوى التدفق النفسي منخفض جداً. ننصح بالتشاور مع المرشد الأكاديمي أو الأخصائي النفسي لتطوير استراتيجيات تحسين الاندماج في الأنشطة الأكاديمية.';
+            }
+            
+            document.getElementById('levelText').textContent = `المستوى: ${level}`;
+            document.getElementById('interpretationText').textContent = interpretation;
+            
+            // عرض الأبعاد النفسية
+            displayDimensions(scores);
+            
+            // حفظ النتائج للمشاركة
+            window.testResults = {
+                total: totalScore,
+                percentage: percentage,
+                level: level,
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+            
+            // عرض النتائج
+            document.getElementById('resultContainer').style.display = 'block';
+            document.getElementById('resultContainer').scrollIntoView({ behavior: 'smooth' });
+            
+            return true;
+        }
+
+        // عرض الأبعاد النفسية
+        function displayDimensions(scores) {
+            let html = '';
+            
+            dimensions.forEach(dimension => {
+                let dimScore = 0;
+                let maxDimScore = dimension.items.length * 3;
+                
+                dimension.items.forEach(itemIndex => {
+                    dimScore += scores[itemIndex - 1] || 0;
+                });
+                
+                const dimPercentage = ((dimScore / maxDimScore) * 100).toFixed(0);
+                let levelClass = '';
+                
+                if (dimPercentage >= 80) {
+                    levelClass = 'level-high';
+                } else if (dimPercentage >= 60) {
+                    levelClass = 'level-medium';
+                } else {
+                    levelClass = 'level-low';
+                }
+                
+                html += `
+                    <div class="dimension-card">
+                        <strong>${dimension.name}</strong><br>
+                        ${dimScore}/${maxDimScore} نقطة
+                        <span class="${levelClass}">(${dimPercentage}%)</span>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('dimensionsGrid').innerHTML = html;
+        }
+
+        // مشاركة النتائج عبر واتساب
+        function shareResults() {
+            if (!window.testResults) {
+                alert('يرجى حساب النتيجة أولاً');
+                return;
+            }
+            
+            const shareText = `📊 نتيجة مقياس التدفق النفسي
+
+الدرجة: ${window.testResults.total}/90 نقطة
+النسبة: ${window.testResults.percentage}%
+المستوى: ${window.testResults.level}
+التاريخ: ${window.testResults.date}
+
+📝 هذا المقياس موجّه لطالبات قسم العلوم التربوية والنفسية
+👩‍🎓 إعداد الطالبة: فاطمة نبيل إلياس الضبع
+👨‍🏫 تحت إشراف: الدكتور محمد علي الساحلي
+🏫 كلية التربية - طرابلس
+
+#مقياس_التدفق_النفسي #بحث_علمي #تربية_طرابلس`;
+            
+            const encodedText = encodeURIComponent(shareText);
+            const whatsappURL = `https://wa.me/?text=${encodedText}`;
+            
+            window.open(whatsappURL, '_blank');
+        }
+
+        // تهيئة التطبيق عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // إنشاء الأسئلة
+            createQuestions();
+            
+            // تهيئة العداد
+            updateCounter();
+            
+            // ربط أحداث الأزرار
+            document.getElementById('calculateBtn').addEventListener('click', calculateScore);
+            document.getElementById('shareBtn').addEventListener('click', shareResults);
+            
+            // زر العودة للأعلى
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            window.addEventListener('scroll', function() {
+                scrollTopBtn.style.display = window.scrollY > 300 ? 'block' : 'none';
+            });
+            
+            scrollTopBtn.addEventListener('click', function() {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // تعطيل الإرسال التلقائي للنموذج
+            document.getElementById('flowForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        });
+
+        // تعريف الدوال على النافذة للوصول إليها من أحداث onclick
+        window.selectOption = selectOption;
+    </script>
+</body>
+</html>
